@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request, redirect
+from flask import Flask, jsonify, request, redirect, render_template
 
 from database import (
     init_db,
@@ -26,6 +26,9 @@ def serialize_url(record):
 def health():
     return jsonify({"status": "healthy"})
 
+@app.get("/")
+def index():
+    return render_template("index.html")
 
 @app.post("/api/urls")
 def create_short_url():
