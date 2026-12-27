@@ -1,6 +1,13 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, redirect
 
-from database import init_db, get_url, get_all_urls, delete_url
+from database import (
+    init_db,
+    get_url,
+    get_all_urls,
+    delete_url,
+    increment_clicks
+)
+
 from shortener import shorten_url
 
 app = Flask(__name__)
@@ -62,6 +69,16 @@ def remove_url(short_code):
 
     return jsonify({"message": "URL deleted successfully"})
 
+@app.get("/<short_code>")
+def redirect_url(short_code):
+    record = get_url(short_code)
+
+    if record is None:
+        return jsonify({"error": "URL not found"}), 404
+
+    increment_clicks(short_code)
+
+    return redirect(record["original_url"], code=302)
 
 if __name__ == "__main__":
     app.run(debug=True)
